@@ -17,7 +17,7 @@ body{margin:0}
 :root{
   --bg:#e9ecef; --surface:#f8f9fa; --fg:#15191d; --muted:#5a6570; --line:#cdd3d9;
   --accent:#1b7aa3; --accent-fg:#ffffff; --accent-soft:#d6e9f2;
-  --paid:#2b3138; --paid-fg:#e9ecef; --res:#b7791f; --res-soft:#f4e6cf; --ok:#2f7d4f;
+  --paid:#2b3138; --paid-fg:#e9ecef; --res:#b7791f; --res-soft:#f4e6cf; --ok:#2f7d4f; --sold:#f4c430; --sold-line:#d6a50f; --sold-fg:#3b2e00;
   --display:"Archivo","Arial Narrow",system-ui,sans-serif;
   --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
@@ -25,11 +25,11 @@ body{margin:0}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#111417; --surface:#1a1e22; --fg:#e7eaed; --muted:#97a1ab; --line:#2e353c;
   --accent:#5bbde3; --accent-fg:#06222e; --accent-soft:#163240;
-  --paid:#3a424a; --paid-fg:#c9d0d6; --res:#e0a64a; --res-soft:#3a2d17; --ok:#5fc187; color-scheme:dark}}
+  --paid:#3a424a; --paid-fg:#c9d0d6; --res:#e0a64a; --res-soft:#3a2d17; --ok:#5fc187; --sold:#e2b42a; --sold-line:#f4c430; --sold-fg:#1e1700; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#111417; --surface:#1a1e22; --fg:#e7eaed; --muted:#97a1ab; --line:#2e353c;
   --accent:#5bbde3; --accent-fg:#06222e; --accent-soft:#163240;
-  --paid:#3a424a; --paid-fg:#c9d0d6; --res:#e0a64a; --res-soft:#3a2d17; --ok:#5fc187; color-scheme:dark}
+  --paid:#3a424a; --paid-fg:#c9d0d6; --res:#e0a64a; --res-soft:#3a2d17; --ok:#5fc187; --sold:#e2b42a; --sold-line:#f4c430; --sold-fg:#1e1700; color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.55}
@@ -64,7 +64,7 @@ header{display:grid;gap:12px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .sw{width:14px;height:14px;border-radius:4px;border:1px solid var(--line);background:var(--surface)}
 .sw.sel{background:var(--accent);border-color:var(--accent)}
-.sw.res{background:var(--res-soft);border-color:var(--res)}
+.sw.res{background:var(--sold);border-color:var(--sold-line)}
 .sw.pago{background:var(--paid);border-color:var(--paid)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
 .n{font-family:var(--mono);font-weight:500;font-size:.9rem;font-variant-numeric:tabular-nums;padding:10px 0;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;transition:transform .08s ease}
@@ -72,7 +72,7 @@ header{display:grid;gap:12px}
 .n:active{transform:scale(.95)}
 .n:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .n.sel{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:700}
-.n.res{background:var(--res-soft);border-color:var(--res);color:var(--fg);cursor:default}
+.n.res{background:var(--sold);border-color:var(--sold-line);color:var(--sold-fg);font-weight:700;cursor:default}
 .n.pago{background:var(--paid);border-color:var(--paid);color:var(--paid-fg);cursor:default;text-decoration:line-through;text-decoration-thickness:1px}
 .admin .n.res,.admin .n.pago{cursor:pointer}
 .steps{margin:0;padding-left:1.3em;display:grid;gap:8px}
@@ -174,7 +174,7 @@ input[type=file]{font:400 .9rem var(--body);color:var(--fg);width:100%;padding:1
     </div>
     <div class="notice good" id="mine-box" hidden></div>
     <div class="notice" id="notice" hidden></div>
-    <div class="legend"><span><i class="sw"></i>Livre</span><span><i class="sw sel"></i>Escolhido</span><span><i class="sw res"></i>Vendido</span><span><i class="sw pago"></i>Pago e conferido</span></div>
+    <div class="legend"><span><i class="sw"></i>Livre</span><span><i class="sw sel"></i>Escolhido</span><span><i class="sw res"></i>Vendido</span></div>
     <div class="grid" id="grid" role="group" aria-label="Números da rifa"></div>
   </section>
 
@@ -188,10 +188,6 @@ input[type=file]{font:400 .9rem var(--body);color:var(--fg);width:100%;padding:1
     </ul>
   </details>
 
-  <section id="fans-wrap" style="display:grid;gap:10px" hidden>
-    <h2>Quem já entrou</h2>
-    <div class="fans" id="fans"></div>
-  </section>
 
   <footer>Pix em nome de Davi Colares. Dúvidas: WhatsApp (85) 99871-9777.</footer>
 </main>
@@ -218,10 +214,7 @@ input[type=file]{font:400 .9rem var(--body);color:var(--fg);width:100%;padding:1
       </label>
       <button class="btn ghost" id="copy-pix" type="button">Copiar código Pix</button>
       <p class="step">2 · Salve seus números</p>
-      <label for="buyer-name">Seu nome (aparece na lista)
-        <input type="text" id="buyer-name" maxlength="40" placeholder="Ex.: Ana P." autocomplete="given-name">
-      </label>
-      <label for="buyer-contact">WhatsApp, pra eu te avisar se ganhar (opcional, não aparece)
+      <label for="buyer-contact">Seu WhatsApp (pra eu te avisar se ganhar, não aparece no site)
         <input type="text" id="buyer-contact" maxlength="40" inputmode="tel" placeholder="(85) 9 0000-0000" autocomplete="tel">
       </label>
       <label for="receipt" id="receipt-label">Print do comprovante
@@ -289,8 +282,8 @@ input[type=file]{font:400 .9rem var(--body);color:var(--fg);width:100%;padding:1
   }
 
   function render(){
-    var own = {}, orders = {}, names = [];
-    tickets.forEach(function(t){ own[t.num] = t; orders[t.order_id] = (orders[t.order_id] || 0) + 1; if (names.indexOf(t.name) < 0) names.push(t.name); });
+    var own = {}, orders = {};
+    tickets.forEach(function(t){ own[t.num] = t; orders[t.order_id] = (orders[t.order_id] || 0) + 1; });
     var raised = 0; for (var o in orders) raised += price(orders[o]);
     var taken = tickets.length, free = TOTAL - taken;
     $('raised').textContent = brl(raised);
@@ -306,15 +299,13 @@ input[type=file]{font:400 .9rem var(--body);color:var(--fg);width:100%;padding:1
     for (var n = 1; n <= TOTAL; n++){
       var b = el('button', {type: 'button', 'class': 'n', 'data-n': n}, pad(n)), t = own[n];
       if (!loaded) b.disabled = true;
-      if (t){ b.classList.add(t.status === 'pago' ? 'pago' : 'res'); b.title = t.name; b.setAttribute('aria-label', pad(n) + ', vendido para ' + t.name); b.setAttribute('aria-disabled', 'true'); if (my.indexOf(n) >= 0) b.classList.add('mine'); }
+      if (t){ b.classList.add('res'); b.title = 'Vendido'; b.setAttribute('aria-label', pad(n) + ', vendido'); b.setAttribute('aria-disabled', 'true'); if (my.indexOf(n) >= 0) b.classList.add('mine'); }
       else if (sel.has(n)){ b.classList.add('sel'); b.setAttribute('aria-pressed', 'true'); }
       else b.setAttribute('aria-pressed', 'false');
       frag.appendChild(b);
     }
     $('grid').replaceChildren(frag);
 
-    $('fans-wrap').hidden = !names.length;
-    $('fans').replaceChildren.apply($('fans'), names.map(function(nm){ return el('span', null, nm); }));
 
     var nums = sortedSel();
     $('dock').hidden = !nums.length;
@@ -335,7 +326,6 @@ input[type=file]{font:400 .9rem var(--body);color:var(--fg);width:100%;padding:1
     $('pay-nums').textContent = 'Números ' + nums.map(pad).join(' · ');
     $('pix-code').value = code;
     try { var q = qrcode(0, 'M'); q.addData(code); q.make(); $('qr').innerHTML = q.createSvgTag({cellSize: 4, margin: 2, scalable: true}); $('qr').hidden = false; } catch (e) { $('qr').hidden = true; }
-    $('buyer-name').value = $('buyer-name').value || store('rifa_nome') || '';
     $('buyer-contact').value = $('buyer-contact').value || store('rifa_contato') || '';
     $('receipt-kept').hidden = !pendingReceipt; $('receipt-label').hidden = !!pendingReceipt;
     $('pay-err').hidden = true; $('pay-form').hidden = false; $('pay-done').hidden = true;
@@ -355,16 +345,17 @@ input[type=file]{font:400 .9rem var(--body);color:var(--fg);width:100%;padding:1
 
   function payErr(msg){ $('pay-err').textContent = msg; $('pay-err').hidden = false; }
   $('save-btn').addEventListener('click', function(){
-    var btn = this, name = $('buyer-name').value.trim(), contact = $('buyer-contact').value.trim(), file = $('receipt').files[0], nums = sortedSel();
+    var btn = this, name = '', contact = $('buyer-contact').value.trim(), file = $('receipt').files[0], nums = sortedSel();
     $('pay-err').hidden = true;
     if (!nums.length){ closeSheet(); return; }
-    if (!name) return payErr('Coloca seu nome.');
+    var digits = contact.replace(/\D/g, '');
+    if (digits.length < 10 || digits.length > 13) return payErr('Coloca seu WhatsApp com DDD.');
     if (!pendingReceipt && !file) return payErr('Anexa o print do comprovante do Pix.');
     var ext = file ? EXT[(file.type || '').toLowerCase()] : null;
     if (!pendingReceipt && !ext) return payErr('Esse arquivo não rolou. Manda o print em JPG, PNG ou PDF.');
     if (!pendingReceipt && file.size > 8e6) return payErr('O arquivo passou de 8 MB. Manda um print da tela em vez da foto.');
     btn.disabled = true; btn.textContent = 'Salvando…';
-    store('rifa_nome', name); store('rifa_contato', contact);
+    store('rifa_contato', contact);
     var up = pendingReceipt ? Promise.resolve(pendingReceipt) : (function(){
       var path = uuid() + '.' + ext;
       return api('/storage/v1/object/comprovantes/' + path, {method: 'POST', headers: {'Content-Type': file.type}, body: file}).then(function(){ pendingReceipt = path; return path; });
@@ -375,7 +366,7 @@ input[type=file]{font:400 .9rem var(--body);color:var(--fg);width:100%;padding:1
       var my = mine(); nums.forEach(function(n){ if (my.indexOf(n) < 0) my.push(n); }); store('rifa_meus', JSON.stringify(my));
       sel.clear();
       $('done-h').textContent = nums.length === 1 ? 'Número ' + pad(nums[0]) + ' é seu!' : 'Números salvos!';
-      $('done-p').textContent = (nums.length > 1 ? nums.map(pad).join(', ') + ' são seus. ' : '') + 'Confiro o comprovante antes do sorteio. Valeu demais pela força, ' + name.split(' ')[0] + '!';
+      $('done-p').textContent = (nums.length > 1 ? nums.map(pad).join(', ') + ' são seus. ' : '') + 'Confiro o comprovante antes do sorteio. Valeu demais pela força!';
       $('pay-form').hidden = true; $('pay-done').hidden = false; $('done-btn').focus();
       return load();
     })
@@ -389,7 +380,7 @@ input[type=file]{font:400 .9rem var(--body);color:var(--fg);width:100%;padding:1
           $('notice').hidden = false; $('notice').scrollIntoView({block: 'center', behavior: 'smooth'});
         });
       }
-      if (m === 'nome_invalido') return payErr('O nome precisa ter até 40 letras.');
+      if (m === 'telefone_invalido') return payErr('Coloca seu WhatsApp com DDD.');
       if (m === 'quantidade_invalida') return payErr('Dá pra salvar até 30 números por vez.');
       payErr('Não consegui salvar. Confere a internet e toca em Salvar de novo.');
     })
@@ -429,7 +420,7 @@ input[type=file]{font:400 .9rem var(--body);color:var(--fg);width:100%;padding:1
     if (!orders.length) p.appendChild(el('p', {'class': 'muted'}, 'Nenhuma compra ainda.'));
     orders.forEach(function(o){
       var box = el('div', {'class': 'order'}), top = el('div', {'class': 'top'});
-      top.appendChild(el('strong', null, o.name + ' · ' + brl(+o.amount)));
+      top.appendChild(el('strong', null, (o.name || o.contact || 'Sem contato') + ' · ' + brl(+o.amount)));
       top.appendChild(el('span', {'class': 'tag ' + (o.status === 'pago' ? 'pago' : o.status === 'cancelado' ? 'cancelado' : 'res')}, o.status === 'pago' ? 'Conferido' : o.status === 'cancelado' ? 'Cancelado' : 'A conferir'));
       box.appendChild(top);
       box.appendChild(el('span', {'class': 'dock-nums'}, o.nums.map(pad).join(' · ') + ' · ' + new Date(o.created_at).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})));
