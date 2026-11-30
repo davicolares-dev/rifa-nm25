@@ -160,7 +160,7 @@ input[type=file]{font:400 .9rem var(--body);color:var(--fg);width:100%;padding:1
   </section>
 
   <section class="meter" aria-label="Andamento da rifa">
-    <div class="meter-row"><span>Arrecadado <strong id="raised">R$ 0</strong></span><span>Meta <strong id="goal">R$ 2.500</strong></span></div>
+    <div class="meter-row"><span>Arrecadado <strong id="raised">R$ 0</strong></span><span>Meta <strong id="goal">R$ 3.000</strong></span></div>
     <div class="bar"><i id="bar"></i></div>
     <div class="meter-row muted small"><span id="count-taken">Carregando…</span><span id="count-free"></span></div>
   </section>
@@ -214,8 +214,8 @@ input[type=file]{font:400 .9rem var(--body);color:var(--fg);width:100%;padding:1
       </label>
       <button class="btn ghost" id="copy-pix" type="button">Copiar código Pix</button>
       <p class="step">2 · Salve seus números</p>
-      <label for="buyer-contact">Seu WhatsApp (pra eu te avisar se ganhar, não aparece no site)
-        <input type="text" id="buyer-contact" maxlength="40" inputmode="tel" placeholder="(85) 9 0000-0000" autocomplete="tel">
+      <label for="buyer-contact">Seu WhatsApp ou e-mail (pra eu te avisar se ganhar, não aparece no site)
+        <input type="text" id="buyer-contact" maxlength="100" placeholder="(85) 9 0000-0000 ou voce@email.com" autocomplete="email" autocapitalize="off" spellcheck="false">
       </label>
       <label for="receipt" id="receipt-label">Print do comprovante
         <input type="file" id="receipt" accept="image/*,application/pdf">
@@ -238,7 +238,7 @@ input[type=file]{font:400 .9rem var(--body);color:var(--fg);width:100%;padding:1
 (function(){
   var SB = 'https://tirddbuakybcmqviamir.supabase.co';
   var KEY = 'sb_publishable_BE-LV06SCrxDgPKzE9aaEA_iNH-Xul1';
-  var TOTAL = 150, GOAL = 2500, SINGLE = 25, PAIR = 40;
+  var TOTAL = 150, GOAL = 3000, SINGLE = 25, PAIR = 40;
   var PIX_KEY = '79e09729-1530-4457-9273-7c625aec0d3f', PIX_NAME = 'Davi Colares', PIX_CITY = 'Sao Paulo', PIX_TXID = 'daqr1454169981355903';
   var EXT = {'image/jpeg':'jpg','image/jpg':'jpg','image/png':'png','image/webp':'webp','image/heic':'heic','application/pdf':'pdf'};
   var $ = function(id){ return document.getElementById(id); };
@@ -348,8 +348,8 @@ input[type=file]{font:400 .9rem var(--body);color:var(--fg);width:100%;padding:1
     var btn = this, name = '', contact = $('buyer-contact').value.trim(), file = $('receipt').files[0], nums = sortedSel();
     $('pay-err').hidden = true;
     if (!nums.length){ closeSheet(); return; }
-    var digits = contact.replace(/\D/g, '');
-    if (digits.length < 10 || digits.length > 13) return payErr('Coloca seu WhatsApp com DDD.');
+    var digits = contact.replace(/\D/g, ''), isMail = contact.indexOf('@') >= 0;
+    if (isMail ? !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact) : (digits.length < 10 || digits.length > 13)) return payErr('Coloca seu WhatsApp com DDD ou seu e-mail.');
     if (!pendingReceipt && !file) return payErr('Anexa o print do comprovante do Pix.');
     var ext = file ? EXT[(file.type || '').toLowerCase()] : null;
     if (!pendingReceipt && !ext) return payErr('Esse arquivo não rolou. Manda o print em JPG, PNG ou PDF.');
@@ -380,7 +380,7 @@ input[type=file]{font:400 .9rem var(--body);color:var(--fg);width:100%;padding:1
           $('notice').hidden = false; $('notice').scrollIntoView({block: 'center', behavior: 'smooth'});
         });
       }
-      if (m === 'telefone_invalido') return payErr('Coloca seu WhatsApp com DDD.');
+      if (m === 'telefone_invalido') return payErr('Coloca seu WhatsApp com DDD ou seu e-mail.');
       if (m === 'quantidade_invalida') return payErr('Dá pra salvar até 30 números por vez.');
       payErr('Não consegui salvar. Confere a internet e toca em Salvar de novo.');
     })
@@ -427,7 +427,8 @@ input[type=file]{font:400 .9rem var(--body);color:var(--fg);width:100%;padding:1
       var links = el('div', {'class': 'row small'});
       links.appendChild(el('a', {href: SB + '/storage/v1/object/public/comprovantes/' + encodeURIComponent(o.receipt_path), target: '_blank', rel: 'noopener'}, 'Ver comprovante'));
       var d = (o.contact || '').replace(/\D/g, '');
-      if (d.length >= 10) links.appendChild(el('a', {href: 'https://wa.me/' + (d.length <= 11 ? '55' + d : d), target: '_blank', rel: 'noopener'}, 'WhatsApp ' + o.contact));
+      if ((o.contact || '').indexOf('@') >= 0) links.appendChild(el('a', {href: 'mailto:' + o.contact}, o.contact));
+      else if (d.length >= 10) links.appendChild(el('a', {href: 'https://wa.me/' + (d.length <= 11 ? '55' + d : d), target: '_blank', rel: 'noopener'}, 'WhatsApp ' + o.contact));
       else if (o.contact) links.appendChild(el('span', null, o.contact));
       box.appendChild(links);
       if (o.status !== 'cancelado'){
